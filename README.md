@@ -2,6 +2,10 @@
 
 The prompt configuration is stored in `starship.toml` in this directory.
 
+<p align="center">
+  <img src="image.png" alt="Starship prompt preview">
+</p>
+
 The active palette is `phase_powerline`. Seven colors are sampled from every
 other position in a 13-step pink-to-purple progression:
 
