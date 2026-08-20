@@ -1,15 +1,15 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
-[](fg:kitty_bg bg:phase0)\
+[](fg:phase0)\
 $os\
 $username\
-[](bg:phase1 fg:phase0)\
+[](bg:phase2 fg:phase0)\
 $directory\
-[](bg:phase2 fg:phase1)\
+[](bg:phase4 fg:phase2)\
 $git_branch\
 $git_status\
-[](fg:phase2 bg:phase3)\
+[](fg:phase4 bg:phase6)\
 $c\
 $rust\
 $golang\
@@ -20,21 +20,21 @@ $java\
 $kotlin\
 $haskell\
 $python\
-[](fg:phase3 bg:phase4)\
+[](fg:phase6 bg:phase8)\
 $conda\
-[](fg:phase4 bg:phase5)\
-$battery\
-[](fg:phase5 bg:phase6)\
+[](fg:phase8 bg:phase10)\
 $time\
-[ ](fg:phase6)\
-$cmd_duration\n[╰─](fg:phase6)\
+[](fg:phase10 bg:phase12)\
+$battery\
+[ ](fg:phase12)\
+$cmd_duration\n[╰─](fg:phase12)\
 $character"""
 
 palette = 'phase_powerline'
 
 [os]
 disabled = false
-style = "bg:phase0 fg:crust"
+style = "bg:phase0 bold fg:phase0_text"
 
 [os.symbols]
 Windows = ""
@@ -60,12 +60,12 @@ RedHatEnterprise = "󱄛"
 
 [username]
 show_always = true
-style_user = "bg:phase0 fg:crust"
-style_root = "bg:phase0 fg:crust"
+style_user = "bg:phase0 bold fg:phase0_text"
+style_root = "bg:phase0 bold fg:phase0_text"
 format = '[ $user]($style)'
 
 [directory]
-style = "bg:phase1 fg:crust"
+style = "bg:phase2 bold fg:phase2_text"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
@@ -79,71 +79,71 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = ""
-style = "bg:phase2"
-format = '[[ $symbol $branch ](fg:crust bg:phase2)]($style)'
+style = "bg:phase4"
+format = '[[ $symbol $branch ](bold fg:phase4_text bg:phase4)]($style)'
 
 [git_status]
-style = "bg:phase2"
-format = '[[($all_status$ahead_behind )](fg:crust bg:phase2)]($style)'
+style = "bg:phase4"
+format = '[[($all_status$ahead_behind )](bold fg:phase4_text bg:phase4)]($style)'
 
 [nodejs]
 symbol = ""
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [bun]
 symbol = ""
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [c]
 symbol = " "
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [rust]
 symbol = ""
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [golang]
 symbol = ""
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [php]
 symbol = ""
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [java]
 symbol = " "
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [kotlin]
 symbol = ""
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [haskell]
 symbol = ""
-style = "bg:phase3"
-format = '[[ $symbol( $version) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [python]
 symbol = ""
-style = "bg:phase3"
-format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:crust bg:phase3)]($style)'
+style = "bg:phase6"
+format = '[[ $symbol( $version)(\(#$virtualenv\)) ](bold fg:phase6_text bg:phase6)]($style)'
 
 [docker_context]
 symbol = ""
-style = "bg:phase4"
-format = '[[ $symbol( $context) ](fg:crust bg:phase4)]($style)'
+style = "bg:phase8"
+format = '[[ $symbol( $context) ](bold fg:phase8_text bg:phase8)]($style)'
 
 [conda]
 symbol = "  "
-style = "fg:crust bg:phase4"
+style = "bold fg:phase8_text bg:phase8"
 format = '[$symbol$environment ]($style)'
 ignore_base = false
 
@@ -152,45 +152,51 @@ format = "[ $symbol$percentage ]($style)"
 
 [[battery.display]]
 threshold = 100
-style = "fg:crust bg:phase5"
+style = "bold fg:phase12_text bg:phase12"
 
 [time]
 disabled = false
 time_format = "%H:%M:%S"
-style = "bg:phase6"
-format = '[[  $time ](fg:crust bg:phase6)]($style)'
+style = "bg:phase10"
+format = '[[  $time ](bold fg:phase10_text bg:phase10)]($style)'
 
 [line_break]
 disabled = true
 
 [character]
 disabled = false
-success_symbol = '[✦](bold fg:phase0)[˖°](fg:phase3) [➤](bold fg:phase6) '
-error_symbol = '[✦](bold fg:phase0)[˖°](fg:phase3) [➤](bold fg:red) '
-vimcmd_symbol = '[❮](bold fg:phase3)'
-vimcmd_replace_one_symbol = '[❮](bold fg:phase6)'
-vimcmd_replace_symbol = '[❮](bold fg:phase6)'
-vimcmd_visual_symbol = '[❮](bold fg:phase2)'
+success_symbol = '[✦](bold fg:phase0)[˖°](fg:phase6) [➤](bold fg:phase12) '
+error_symbol = '[✦](bold fg:phase0)[˖°](fg:phase6) [➤](bold fg:red) '
+vimcmd_symbol = '[❮](bold fg:phase6)'
+vimcmd_replace_one_symbol = '[❮](bold fg:phase12)'
+vimcmd_replace_symbol = '[❮](bold fg:phase12)'
+vimcmd_visual_symbol = '[❮](bold fg:phase4)'
 
 [cmd_duration]
 show_milliseconds = true
 format = " in $duration "
-style = "bg:phase6"
+style = "bold fg:phase12_text bg:phase12"
 disabled = false
 show_notifications = true
 min_time_to_notify = 45000
 
 [palettes.phase_powerline]
-# One perceptual lightness and chroma; only the hue phase changes from pink
-# through purple as the segments move across the prompt.
-phase0 = "#F594C3"
-phase1 = "#EA97D8"
-phase2 = "#DC9BEB"
-phase3 = "#CBA1FA"
-phase4 = "#B6A8FF"
-phase5 = "#A9ADFF"
-phase6 = "#9FB0FF"
-kitty_bg = "#28253A"
+# Seven colors sampled from every other position in a 13-step hue gradient.
+# Lightness and chroma stay consistent while adjacent sections skip one phase.
+phase0 = "#ED9AC1"
+phase2 = "#E39CD3"
+phase4 = "#D7A0E3"
+phase6 = "#C8A5F0"
+phase8 = "#B6ABF9"
+phase10 = "#A3B2FE"
+phase12 = "#8EB8FE"
+phase0_text = "#4B2437"
+phase2_text = "#472540"
+phase4_text = "#412747"
+phase6_text = "#3B2A4D"
+phase8_text = "#332C51"
+phase10_text = "#292F54"
+phase12_text = "#1E3354"
 crust = "#181926"
 red = "#ED8796"
 

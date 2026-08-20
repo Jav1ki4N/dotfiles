@@ -2,24 +2,45 @@
 
 The prompt configuration is stored in `starship.toml` in this directory.
 
-The active palette is `phase_powerline`, a seven-step pink-to-purple progression:
+The active palette is `phase_powerline`. Seven colors are sampled from every
+other position in a 13-step pink-to-purple progression:
 
 ```text
-#F594C3 → #EA97D8 → #DC9BEB → #CBA1FA → #B6A8FF → #A9ADFF → #9FB0FF
+phase0 → phase2 → phase4 → phase6 → phase8 → phase10 → phase12
+#ED9AC1  #E39CD3  #D7A0E3  #C8A5F0  #B6ABF9   #A3B2FE    #8EB8FE
 ```
 
-The colors keep a similar brightness while using a stronger hue phase so that
-neighboring segments are easy to distinguish. The original Catppuccin palettes
-remain available in the file by changing the top-level `palette` value.
+The skipped phases give neighboring sections more hue separation while keeping
+their brightness and chroma consistent. The seven text-bearing sections map to
+the palette as follows:
+
+| Section | Content | Color |
+| --- | --- | --- |
+| 1 | OS and user | `phase0` |
+| 2 | Directory | `phase2` |
+| 3 | Git | `phase4` |
+| 4 | Language/runtime | `phase6` |
+| 5 | Conda | `phase8` |
+| 6 | Time | `phase10` |
+| 7 | Battery | `phase12` |
+
+The original Catppuccin palettes remain available in the file by changing the
+top-level `palette` value.
+
+Each selected phase also has a hue-matched dark text companion, such as
+`phase0_text` and `phase12_text`. Powerline text therefore follows its segment's
+pink-to-purple hue instead of using one flat dark foreground across the entire
+prompt. Segment text is rendered bold to make the dark hue shifts more visible.
 
 The prompt is arranged in two lines. The first line contains the Powerline
 segments for the OS, user, directory, Git state, language environments, Conda,
-battery, time, and command duration. Its left edge uses a Kitty-background
-negative-space cutout, and the second line begins with `╰─` followed by a
+battery, time, and command duration. Its left edge uses the full-height ``
+rounded Powerline cap in `phase0`, with Kitty's real transparent/blurred
+background around it. The second line begins with `╰─` followed by a
 phase-colored prompt marker:
 
 ```text
- User Directionary Git Env Battery Time 
+ User Directory Git Env Time Battery 
 ╰─✦˖° ➤
 ```
 
