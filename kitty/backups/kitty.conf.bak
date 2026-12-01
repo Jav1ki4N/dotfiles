@@ -1,0 +1,14 @@
+# Historical pre-modular configuration (background opacity: 0.95)
+
+shell fish
+
+background_opacity 0.95
+dynamic_background_opacity yes
+allow_remote_control yes
+
+# BEGIN_KITTY_THEME
+# Catppuccin-Macchiato
+include current-theme.conf
+# END_KITTY_THEME
+
+font_size 12
