@@ -1,0 +1,17 @@
+# Runtime / machine-specific files
+fish/fish_variables
+fish/completions/
+
+# Editor / IDE / Notes metadata
+.obsidian/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Backups & OS junk
+backups/
+*.bak
+.DS_Store
+Thumbs.db

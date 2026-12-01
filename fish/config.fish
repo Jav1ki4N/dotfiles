@@ -6,3 +6,7 @@ end
 
 # Syntax highlighting: recognized commands.
 set --global fish_color_command 8BD5CA
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/i4N/.local/bin" $PATH
