@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Tab</title>
+  <style>
+    :root {
+      /* Catppuccin Latte-inspired purple-ish palette */
+      --bg: #e6e9ef;
+      --fg: #4c4f69;
+      --muted: #6c6f85;
+      --surface: #ffffff;
+      --surface-hover: #eff1f5;
+      --border: #bcc0cc;
+      --border-focus: #9a72ee;
+      --menu-shadow: 0 6px 20px rgba(76, 79, 105, 0.14);
+      --accent: #8839ef;
+      --ring: rgba(154, 114, 238, 0.28);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* Catppuccin Mocha-inspired purple-ish palette */
+        --bg: #181825;
+        --fg: #cdd6f4;
+        --muted: #a6adc8;
+        --surface: #313244;
+        --surface-hover: #45475a;
+        --border: #45475a;
+        --border-focus: #cba6f7;
+        --menu-shadow: 0 8px 24px rgba(17, 17, 27, 0.55);
+        --accent: #cba6f7;
+        --ring: rgba(203, 166, 247, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      padding-bottom: 14vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      user-select: none;
+    }
+
+    .logo-mark {
+      width: 60px;
+      height: 60px;
+      display: block;
+    }
+
+    .logo-text {
+      font-family: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 52px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--fg);
+    }
+
+    .search-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      height: 56px;
+      background: var(--surface);
+      border: none;
+      border-radius: 28px;
+      padding: 0 12px 0 8px;
+      box-shadow: inset 0 0 0 1px var(--border);
+      transition: box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+
+    .search-bar:focus-within {
+      box-shadow: inset 0 0 0 2px var(--border-focus);
+    }
+
+    .engine-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 21px;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease;
+    }
+
+    .engine-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .engine-btn:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 1px;
+    }
+
+    .engine-icon {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .engine-icon svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      transition: transform 0.15s ease;
+    }
+
+    .engine-btn[aria-expanded="true"] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .divider {
+      width: 1px;
+      height: 26px;
+      background: var(--border);
+      margin: 0 10px 0 6px;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--fg);
+      font-size: 17px;
+      min-width: 0;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .submit-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--surface-hover);
+      color: var(--fg);
+    }
+
+    .engine-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: var(--menu-shadow);
+      z-index: 20;
+      display: none;
+    }
+
+    .engine-menu.open {
+      display: block;
+    }
+
+    .engine-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--fg);
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .engine-option:hover,
+    .engine-option:focus-visible {
+      background: var(--surface-hover);
+      outline: none;
+    }
+
+    .engine-option .check {
+      margin-left: auto;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      opacity: 0;
+    }
+
+    .engine-option[aria-selected="true"] .check {
+      opacity: 1;
+    }
+
+    /* Shortcuts row */
+    .shortcuts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+
+    .shortcut {
+      width: 100%;
+      height: 56px;
+      border-radius: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .shortcut:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .shortcut img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      transform: scale(1);
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .shortcut:hover img,
+    .shortcut:focus-visible img {
+      transform: scale(1.18);
+    }
+
+    /* Settings button & slide-over drawer */
+    .settings-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      opacity: 0.7;
+      transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .settings-btn:hover {
+      background: var(--surface);
+      color: var(--fg);
+      opacity: 1;
+    }
+
+    .settings-btn:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+      opacity: 1;
+    }
+
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 39;
+      display: none;
+    }
+
+    .settings-backdrop.open {
+      display: block;
+    }
+
+    .settings-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 320px;
+      max-width: 88vw;
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -6px 0 20px rgba(17, 17, 27, 0.22);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transform: translate3d(100%, 0, 0);
+      will-change: transform;
+      contain: layout style paint;
+      backface-visibility: hidden;
+      transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+      z-index: 40;
+      user-select: none;
+    }
+
+    .settings-drawer.open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+    }
+
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .drawer-close:hover {
+      background: var(--surface-hover);
+      color: var(--fg);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 15px;
+      color: var(--fg);
+      cursor: pointer;
+      padding: 10px 6px;
+      border-radius: 10px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: var(--surface);
+      border-radius: 50%;
+      transition: transform 0.16s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--border-focus);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="logo" aria-label="Firefox">
+      <img class="logo-mark" src="firefox.svg" alt="" aria-hidden="true" />
+      <span class="logo-text">Firefox</span>
+    </div>
+
+    <div class="search-wrapper">
+      <form class="search-bar" id="searchForm" autocomplete="off">
+        <button
+          type="button"
+          class="engine-btn"
+          id="engineBtn"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-label="Switch search engine"
+          title="Switch search engine (Alt+Down)"
+        >
+          <span class="engine-icon" id="activeEngineIcon"></span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <span class="divider" aria-hidden="true"></span>
+
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="Search with DuckDuckGo"
+          autofocus
+        />
+
+        <button type="submit" class="submit-btn" aria-label="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+        </button>
+      </form>
+
+      <div class="engine-menu" id="engineMenu" role="listbox" aria-label="Search engines"></div>
+    </div>
+
+    <nav class="shortcuts" id="shortcuts" aria-label="Shortcuts"></nav>
+
+  </main>
+
+  <button
+    type="button"
+    class="settings-btn"
+    id="settingsBtn"
+    aria-label="Settings"
+    aria-expanded="false"
+    aria-controls="settingsDrawer"
+    title="Settings"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="4" y1="7" x2="20" y2="7"></line>
+      <circle cx="9" cy="7" r="2.2" fill="var(--bg)"></circle>
+      <line x1="4" y1="12" x2="20" y2="12"></line>
+      <circle cx="15" cy="12" r="2.2" fill="var(--bg)"></circle>
+      <line x1="4" y1="17" x2="20" y2="17"></line>
+      <circle cx="10" cy="17" r="2.2" fill="var(--bg)"></circle>
+    </svg>
+  </button>
+
+  <div class="settings-backdrop" id="settingsBackdrop"></div>
+
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="Settings" aria-hidden="true">
+    <div class="drawer-header">
+      <span class="drawer-title">Settings</span>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="Close settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <label class="setting-row">
+      <span>Open results in new tab</span>
+      <span class="switch">
+        <input type="checkbox" id="newTabToggle" />
+        <span class="slider"></span>
+      </span>
+    </label>
+  </aside>
+
+  <script>
+    // Synced from Firefox profile: h0tb33zd.default-release/search.json.mozlz4
+    // ENGINES_START
+    const DEFAULT_ENGINE_ID = "ddg";
+    const ENGINES = [
+      {
+        "id": "ddg",
+        "name": "DuckDuckGo",
+        "url": "https://duckduckgo.com/?q=%s"
+      },
+      {
+        "id": "google",
+        "name": "Google",
+        "url": "https://www.google.com/search?q=%s"
+      }
+    ];
+    // ENGINES_END
+
+    const ICONS = {
+      ddg: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" fill="#de5833"/><path d="M12.2 6.2c-2.6 0-4.4 1.7-4.4 4.1 0 1.3.4 2.8.8 4.4.3 1.1.4 2 .4 2.7h5.8c0-1 .2-2.4.4-3.7.2-1 .8-1.4 1.8-1.6-.6-.4-1.3-.6-2-.5.2-1.8-.3-5.4-2.8-5.4z" fill="#fff"/><circle cx="11.1" cy="10.2" r="0.85" fill="#1f2328"/><circle cx="13.7" cy="10.2" r="0.85" fill="#1f2328"/><path d="M11.6 11.9c1.1-.3 2.5-.3 3.7.1.5.2.5.8 0 1-1.2.4-2.7.5-3.9 0-.4-.2-.3-.9.2-1.1z" fill="#f7c631"/></svg>`,
+      google: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M21.8 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.5a4.7 4.7 0 0 1-2.04 3.08v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.45z"/><path fill="#34A853" d="M12 22c2.76 0 5.07-.91 6.76-2.47l-3.3-2.56c-.91.61-2.08.97-3.46.97-2.66 0-4.91-1.8-5.72-4.21H2.87v2.64A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.28 13.73a6 6 0 0 1 0-3.46V7.63H2.87a10 10 0 0 0 0 8.74l3.41-2.64z"/><path fill="#EA4335" d="M12 6.06c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.06 2.99 14.76 2 12 2a10 10 0 0 0-9.13 5.63l3.41 2.64C7.09 7.86 9.34 6.06 12 6.06z"/></svg>`,
+      bing: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#008373" d="M6 3l3.5 1.2v12.4l5.4-3.1-2.6-1.2-1.6-4.1L19 11.1v3.7L9.5 21 6 19V3z"/></svg>`,
+      wikipedia: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#f3f4f6" stroke="#9aa0a6"/><text x="12" y="16" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#1f2328">W</text></svg>`,
+      perplexity: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1b4d52"/><path d="M12 6v12M7.5 8.5l4.5 3 4.5-3M7.5 15.5l4.5-3 4.5 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>`,
+      ebay: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#f3f4f6" stroke="#d0d7de"/><text x="12" y="15.5" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#e53238">eB</text></svg>`,
+      default: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>`
+    };
+
+    const SHORTCUTS = [
+      {
+        name: "GitHub",
+        url: "https://github.com",
+        icon: "icons/github.svg",
+        bg: "#000000"
+      },
+      {
+        name: "YouTube",
+        url: "https://www.youtube.com",
+        icon: "icons/youtube.svg",
+        bg: "#ff0000"
+      },
+      {
+        name: "Bilibili",
+        url: "https://www.bilibili.com",
+        icon: "icons/bilibili.svg",
+        bg: "#fb7299"
+      },
+      {
+        name: "Zhihu",
+        url: "https://www.zhihu.com",
+        icon: "icons/zhihu.svg",
+        bg: "#1772f6"
+      },
+      {
+        name: "ChatGPT",
+        url: "https://chatgpt.com",
+        icon: "icons/chatgpt.svg",
+        bg: "#10a37f"
+      },
+      {
+        name: "Gemini",
+        url: "https://gemini.google.com",
+        icon: "icons/gemini.svg",
+        bg: "linear-gradient(120deg, #4285F4 0%, #597CF2 28%, #9168D6 58%, #D965A5 82%, #EA6B72 100%)"
+      },
+      {
+        name: "Reddit",
+        url: "https://www.reddit.com",
+        icon: "icons/reddit.svg",
+        bg: "#ff4500"
+      },
+      {
+        name: "Wikipedia",
+        url: "https://en.wikipedia.org",
+        icon: "icons/wikipedia.svg",
+        bg: "#f4f4f5"
+      }
+    ];
+
+    const STORAGE_KEY = "startpage.engine";
+    const NEW_TAB_KEY = "startpage.newTab";
+    const shortcutsEl = document.getElementById("shortcuts");
+    const engineBtn = document.getElementById("engineBtn");
+    const activeEngineIcon = document.getElementById("activeEngineIcon");
+    const engineMenu = document.getElementById("engineMenu");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const newTabToggle = document.getElementById("newTabToggle");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsDrawer = document.getElementById("settingsDrawer");
+    const settingsBackdrop = document.getElementById("settingsBackdrop");
+    const drawerClose = document.getElementById("drawerClose");
+
+    function openSettings() {
+      settingsDrawer.classList.add("open");
+      settingsBackdrop.classList.add("open");
+      settingsDrawer.setAttribute("aria-hidden", "false");
+      settingsBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeSettings() {
+      settingsDrawer.classList.remove("open");
+      settingsBackdrop.classList.remove("open");
+      settingsDrawer.setAttribute("aria-hidden", "true");
+      settingsBtn.setAttribute("aria-expanded", "false");
+    }
+
+    settingsBtn.addEventListener("click", () => {
+      if (settingsDrawer.classList.contains("open")) {
+        closeSettings();
+      } else {
+        openSettings();
+      }
+    });
+
+    drawerClose.addEventListener("click", closeSettings);
+    settingsBackdrop.addEventListener("click", closeSettings);
+
+    try {
+      newTabToggle.checked = localStorage.getItem(NEW_TAB_KEY) === "1";
+    } catch (_) {}
+
+    newTabToggle.addEventListener("change", () => {
+      try {
+        localStorage.setItem(NEW_TAB_KEY, newTabToggle.checked ? "1" : "0");
+      } catch (_) {}
+      renderShortcuts();
+    });
+
+    function getIcon(id) {
+      return ICONS[id] || ICONS.default;
+    }
+
+    function loadInitialEngine() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && ENGINES.some((e) => e.id === saved)) return saved;
+      } catch (_) {}
+      if (ENGINES.some((e) => e.id === DEFAULT_ENGINE_ID)) return DEFAULT_ENGINE_ID;
+      return ENGINES[0].id;
+    }
+
+    let currentId = loadInitialEngine();
+
+    function getCurrentEngine() {
+      return ENGINES.find((e) => e.id === currentId) || ENGINES[0];
+    }
+
+    function renderActive() {
+      const engine = getCurrentEngine();
+      activeEngineIcon.innerHTML = getIcon(engine.id);
+      searchInput.placeholder = `Search with ${engine.name}`;
+      engineMenu.querySelectorAll(".engine-option").forEach((el) => {
+        el.setAttribute("aria-selected", String(el.dataset.id === engine.id));
+      });
+    }
+
+    function renderMenu() {
+      engineMenu.innerHTML = ENGINES.map((e) => `
+        <button type="button" class="engine-option" role="option" data-id="${e.id}" aria-selected="${e.id === currentId}">
+          <span class="engine-icon">${getIcon(e.id)}</span>
+          <span>${e.name}</span>
+          <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+      `).join("");
+
+      engineMenu.querySelectorAll(".engine-option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentId = btn.dataset.id;
+          try {
+            localStorage.setItem(STORAGE_KEY, currentId);
+          } catch (_) {}
+          renderActive();
+          closeMenu();
+          searchInput.focus();
+        });
+      });
+    }
+
+    function openMenu() {
+      engineMenu.classList.add("open");
+      engineBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeMenu() {
+      engineMenu.classList.remove("open");
+      engineBtn.setAttribute("aria-expanded", "false");
+    }
+
+    engineBtn.addEventListener("click", () => {
+      if (engineMenu.classList.contains("open")) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrapper")) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeMenu();
+        closeSettings();
+        searchInput.focus();
+      } else if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.altKey && e.key === "ArrowDown") {
+        e.preventDefault();
+        const idx = ENGINES.findIndex((x) => x.id === currentId);
+        currentId = ENGINES[(idx + 1) % ENGINES.length].id;
+        try {
+          localStorage.setItem(STORAGE_KEY, currentId);
+        } catch (_) {}
+        renderActive();
+      }
+    });
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const query = searchInput.value.trim();
+      if (!query) return;
+      const engine = getCurrentEngine();
+      const targetUrl = engine.url.replace("%s", encodeURIComponent(query));
+      if (newTabToggle.checked) {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = targetUrl;
+      }
+    });
+
+    function renderShortcuts() {
+      const openNew = newTabToggle.checked;
+      shortcutsEl.innerHTML = SHORTCUTS.map((s) => `
+        <a
+          class="shortcut"
+          href="${s.url}"
+          title="${s.name}"
+          aria-label="${s.name}"
+          style="background: ${s.bg};"
+          ${openNew ? 'target="_blank" rel="noopener noreferrer"' : ""}
+        >
+          <img src="${s.icon}" alt="${s.name}" />
+        </a>
+      `).join("");
+    }
+
+    renderShortcuts();
+    renderMenu();
+    renderActive();
+  </script>
+</body>
+</html>
