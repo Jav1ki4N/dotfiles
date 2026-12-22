@@ -1,6 +1,8 @@
-# dotfiles
+<div align="center">
+    <h1>dotfiles</h1>
+</div>
 
-Personal terminal & shell configuration files for Linux.
+My linux setup.
 
 ## Contents
 
@@ -9,11 +11,8 @@ Personal terminal & shell configuration files for Linux.
 | [`fish/`](./fish) | Fish shell configuration, theme, and custom functions | `~/.config/fish` |
 | [`kitty/`](./kitty) | Modular Kitty terminal configuration & color theme | `~/.config/kitty` |
 | [`starship/`](./starship) | Starship cross-shell prompt (`starship.toml`) | `~/.config/starship` |
-| [`startpage/`](./startpage) | Minimal Catppuccin-themed Firefox startpage (`index.html`, SVG icons, Go engine sync) | `file://~/dotfiles/startpage/index.html` |
+| [`startpage/`](./startpage) | Custom Firefox startpage | `file://~/dotfiles/startpage/index.html` |
 
-## Preview
-
-![Starship Prompt Preview](./starship/image.png)
 
 ## Installation
 
